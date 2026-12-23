@@ -6,6 +6,7 @@ Homebrew tap for [researchbuddy](https://github.com/willemave/researchbuddy).
 
 ```bash
 brew tap willemave/researchbuddy
+brew trust willemave/researchbuddy
 brew install researchbuddy
 ```
 
@@ -15,27 +16,23 @@ If another formula with the same name ever exists, use the fully qualified name:
 brew install willemave/researchbuddy/researchbuddy
 ```
 
-If you are installing into OpenClaw, check `~/.openclaw/openclaw.json` before asking for search-provider credentials. When it already has `exa`, `tavily`, or `firecrawl` configured under `plugins.entries.<provider>.config.webSearch.apiKey` or the legacy `tools.web.search` paths, ask whether ResearchBuddy should reuse that existing provider/key and let `researchbuddy doctor --fix` auto-load it without copying credentials.
+Set `EXA_API_KEY`, `TAVILY_API_KEY`, or `FIRECRAWL_API_KEY` in `~/.researchbuddy/.env` (or reuse an existing Hermes/OpenClaw key), then run `researchbuddy doctor`.
 
 ## Update the formula for a new ResearchBuddy release
 
-1. Create and push a new tagged release in the source repo, for example `v0.1.7`.
-2. Regenerate `constraints.txt` from the source lockfile:
+1. Create and push a new tagged release in the source repo, for example `v0.2.0`.
+2. Download the release tarball and compute its SHA256:
    ```bash
-   uv export --format requirements-txt --no-hashes --no-dev --no-emit-project -o constraints.txt
+   curl -fsSL https://github.com/willemave/researchbuddy/archive/refs/tags/v0.2.0.tar.gz | shasum -a 256
    ```
-3. Download the release tarball and compute its SHA256:
+3. Update `Formula/researchbuddy.rb` with the new `url` and `sha256`.
+4. Validate locally:
    ```bash
-   curl -L https://github.com/willemave/researchbuddy/archive/refs/tags/v0.1.7.tar.gz | shasum -a 256
+   brew audit --strict --online willemave/researchbuddy/researchbuddy
+   brew install --yes --build-from-source willemave/researchbuddy/researchbuddy
+   brew test willemave/researchbuddy/researchbuddy
    ```
-4. Update `Formula/researchbuddy.rb` with the new `url` and `sha256`.
-5. Validate locally:
-   ```bash
-   brew audit --strict --online researchbuddy
-   brew install --build-from-source ./Formula/researchbuddy.rb
-   brew test researchbuddy
-   ```
-6. Commit and push the tap repo.
+5. Commit and push the tap repo.
 
 ## Skill
 

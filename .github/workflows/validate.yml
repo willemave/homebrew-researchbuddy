@@ -11,11 +11,13 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Homebrew
-        run: brew update
+      - name: Tap checked-out repository
+        run: |
+          brew tap willemave/researchbuddy "$GITHUB_WORKSPACE"
+          brew trust willemave/researchbuddy || true
       - name: Audit formula
-        run: brew audit --strict --online ./Formula/researchbuddy.rb
+        run: brew audit --strict --online willemave/researchbuddy/researchbuddy
       - name: Install formula
-        run: brew install --build-from-source ./Formula/researchbuddy.rb
+        run: brew install --yes --build-from-source willemave/researchbuddy/researchbuddy
       - name: Test formula
-        run: brew test researchbuddy
+        run: brew test willemave/researchbuddy/researchbuddy

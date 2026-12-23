@@ -3,37 +3,31 @@
 ## Release Inputs
 
 - Source repository: `https://github.com/willemave/researchbuddy`
-- Release tarball pattern: `https://github.com/willemave/researchbuddy/archive/refs/tags/v0.1.7.tar.gz`
+- Release tarball pattern: `https://github.com/willemave/researchbuddy/archive/refs/tags/v0.2.0.tar.gz`
 - Formula file: `Formula/researchbuddy.rb`
 
 ## Release Checklist
 
-1. Push the source tag, for example `v0.1.7`.
+1. Push the source tag, for example `v0.2.0`.
 2. Compute the release SHA:
    ```bash
-   curl -L https://github.com/willemave/researchbuddy/archive/refs/tags/v0.1.7.tar.gz | shasum -a 256
+   curl -fsSL https://github.com/willemave/researchbuddy/archive/refs/tags/v0.2.0.tar.gz | shasum -a 256
    ```
-3. Regenerate `constraints.txt` from the source `uv.lock` and ensure the formula installs it.
-4. Update the formula fields:
-   - `url`
-   - `sha256`
-5. Validate:
+3. Update `Formula/researchbuddy.rb` fields (`url`, `sha256`).
+4. Validate:
    ```bash
-   brew audit --strict --online researchbuddy
+   brew audit --strict --online ./Formula/researchbuddy.rb
    brew install --build-from-source ./Formula/researchbuddy.rb
    brew test researchbuddy
    ```
-6. Commit and push the tap changes.
+5. Commit and push the tap changes.
 
 ## Runtime Notes
 
-- `researchbuddy` still needs `codex` installed and authenticated.
-- Playwright browsers are installed into the uv tool runtime by `researchbuddy doctor --fix`.
-- The Homebrew wrapper passes `--constraints "$(brew --prefix)/opt/researchbuddy/share/researchbuddy/constraints.txt"` so first-run uv resolution stays aligned with the source lockfile.
+- `researchbuddy` uses `codex` by default (`codex login`) or `claude` (`AGENT_EXEC_PATH=claude`).
 - Required environment:
-  - one search provider key: `EXA_API_KEY`, `TAVILY_API_KEY`, or `FIRECRAWL_API_KEY`
+  - one search provider key (`EXA_API_KEY`, `TAVILY_API_KEY`, or `FIRECRAWL_API_KEY`) in `~/.researchbuddy/.env` or process env
   - optional override: `SEARCH_PROVIDER`
-- Additional auto-detected config sources:
+- Additional auto-detected search key sources:
   - `~/.hermes/.env`
-  - `~/.openclaw/.env`
   - `~/.openclaw/openclaw.json`

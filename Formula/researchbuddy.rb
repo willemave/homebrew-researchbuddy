@@ -1,39 +1,28 @@
 class Researchbuddy < Formula
-  desc "AI-powered review research assistant with parallel crawling and synthesis"
+  desc "Concurrent Rust deep-research CLI with multi-lane search and cited synthesis"
   homepage "https://github.com/willemave/researchbuddy"
-  url "https://github.com/willemave/researchbuddy/archive/refs/tags/v0.1.7.tar.gz"
-  sha256 "90200dc035d5b79cb439f29a17ad7182770975417d1b7c838d910eada8d266de"
+  url "https://github.com/willemave/researchbuddy/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "d4e769b9d115e9f34bcf3a989e5c8835a8529064118e6f3207a2259ba44d0dcd"
 
+  depends_on "cmake" => :build
+  depends_on "rust" => :build
   depends_on "ffmpeg"
-  depends_on "uv"
 
   def install
-    pkgshare.install "constraints.txt"
+    system "cargo", "install", *std_cargo_args
     pkgshare.install "skills"
     pkgshare.install "docs"
-
-    (bin/"researchbuddy").write <<~SH
-      #!/usr/bin/env bash
-      set -euo pipefail
-      export RESEARCHBUDDY_SKILL_DIR="#{opt_pkgshare}/skills/research"
-      exec "#{Formula["uv"].opt_bin}/uv" tool run --python "3.11" --constraints "#{opt_pkgshare}/constraints.txt" --from "git+https://github.com/willemave/researchbuddy.git@v0.1.7" researchbuddy "$@"
-    SH
   end
 
   def caveats
     <<~EOS
-      ResearchBuddy bootstraps the tagged CLI package through uv on first run:
-        #{Formula["uv"].opt_bin}/uv tool run --python 3.11 --constraints "#{opt_pkgshare}/constraints.txt" --from "git+https://github.com/willemave/researchbuddy.git@v0.1.7" researchbuddy
-
-      Additional runtime setup:
-        - Run `researchbuddy doctor --fix` to create local state and install Playwright browsers into the uv tool runtime
-        - Install and authenticate codex: codex login
-        - Configure at least one search provider key through environment, ~/.hermes/.env, ~/.openclaw/.env plus ~/.openclaw/openclaw.json, or manual ResearchBuddy .env
-        - Optionally set SEARCH_PROVIDER to override auto-selection
-        - In OpenClaw, first check ~/.openclaw/openclaw.json and reuse an existing exa/tavily/firecrawl key when the user approves
-        - ResearchBuddy auto-loads provider config from ~/.hermes/.env, ~/.openclaw/.env, and ~/.openclaw/openclaw.json without copying credentials
-        - Install the OpenClaw skill with: researchbuddy skills install openclaw --scope shared
+      Runtime setup:
+        - Install and authenticate codex (`codex login`) or set AGENT_EXEC_PATH=claude
+        - Set EXA_API_KEY, TAVILY_API_KEY, or FIRECRAWL_API_KEY in ~/.researchbuddy/.env or process env
+        - ResearchBuddy also auto-loads search keys from ~/.hermes/.env and ~/.openclaw/openclaw.json
         - Run `researchbuddy doctor` before first use
+        - Start a run with an explicit domain:
+            researchbuddy start "<prompt>" --domain <services|product|dining|tech|science|business|general> --json
 
       Bundled research skill:
         #{opt_pkgshare}/skills/research
@@ -41,9 +30,10 @@ class Researchbuddy < Formula
   end
 
   test do
-    assert_match "tool run --python", (bin/"researchbuddy").read
-    assert_match "--constraints", (bin/"researchbuddy").read
-    assert_path_exists pkgshare/"constraints.txt"
+    assert_match version.to_s, shell_output("#{bin}/researchbuddy --version")
+    assert_match "ResearchBuddy", shell_output("#{bin}/researchbuddy --help")
     assert_path_exists pkgshare/"skills/research/SKILL.md"
+    ENV["RESEARCHBUDDY_HOME"] = testpath/".researchbuddy"
+    assert_equal "[]", shell_output("#{bin}/researchbuddy list --json").strip
   end
 end
