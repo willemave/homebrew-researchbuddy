@@ -16,14 +16,14 @@ If another formula with the same name ever exists, use the fully qualified name:
 brew install willemave/researchbuddy/researchbuddy
 ```
 
-Set `EXA_API_KEY`, `TAVILY_API_KEY`, or `FIRECRAWL_API_KEY` in `~/.researchbuddy/.env` (or reuse an existing Hermes/OpenClaw key), then run `researchbuddy doctor`.
+Run `researchbuddy setup` to choose a search provider (an existing Hermes/OpenClaw key is reused), then run `researchbuddy doctor`.
 
 ## Update the formula for a new ResearchBuddy release
 
-1. Create and push a new tagged release in the source repo, for example `v0.2.0`.
+1. Create and push a new tagged release in the source repo, for example `v0.3.0`.
 2. Download the release tarball and compute its SHA256:
    ```bash
-   curl -fsSL https://github.com/willemave/researchbuddy/archive/refs/tags/v0.2.0.tar.gz | shasum -a 256
+   curl -fsSL https://github.com/willemave/researchbuddy/archive/refs/tags/v0.3.0.tar.gz | shasum -a 256
    ```
 3. Update `Formula/researchbuddy.rb` with the new `url` and `sha256`.
 4. Validate locally:
