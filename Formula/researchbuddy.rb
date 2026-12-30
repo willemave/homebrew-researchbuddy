@@ -1,8 +1,8 @@
 class Researchbuddy < Formula
   desc "Concurrent Rust deep-research CLI with multi-lane search and cited synthesis"
   homepage "https://github.com/willemave/researchbuddy"
-  url "https://github.com/willemave/researchbuddy/archive/refs/tags/v0.3.0.tar.gz"
-  sha256 "7cc250d5ddf16e1c40f54c12bb93ba68d864d9bf2ee8d74d00ebbc125d742c43"
+  url "https://github.com/willemave/researchbuddy/archive/refs/tags/v0.3.1.tar.gz"
+  sha256 "818cacd36765ea2d3b9da71b68548e99d6edef50d85a28f55c25600127e5f366"
 
   depends_on "cmake" => :build
   depends_on "rust" => :build
@@ -18,7 +18,7 @@ class Researchbuddy < Formula
     <<~EOS
       Runtime setup:
         - Install and authenticate codex (`codex login`) or set AGENT_EXEC_PATH=claude
-        - Run `researchbuddy setup` to choose Exa, Tavily or Firecrawl, or Chrome without a key
+        - Run `researchbuddy setup` to choose Exa, Tavily, or Firecrawl (all have monthly $0 free tiers, no card)
         - ResearchBuddy also auto-loads search keys from ~/.hermes/.env and ~/.openclaw/openclaw.json
         - Run `researchbuddy doctor` before first use
         - Start a run with an explicit domain:
